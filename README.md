@@ -55,6 +55,15 @@ samples/            Bug report, Gherkin, working SQL, Postman collection
 5. `samples/` — how I write a bug, a Gherkin plan, a Mixpanel-style SQL check, and a Postman collection.
 6. `tools/triage/cluster.ts` — volatile parts of an error (ids, paths, durations, selectors) are stripped so retries and sibling tests land in one group; `tests/unit/triage.spec.ts` pins that behaviour. CI uploads `triage.md` as an artifact on every run, green or red.
 
+## Test strategy
+
+- **What is covered:** login (valid, locked-out, empty), cart and checkout totals computed from `src/data/catalog.ts`, a catalog-vs-storefront check, and DummyJSON REST contracts (status, content type, JSON shape, 404, cart totals vs line items).
+- **Why three Playwright projects** (`unit`, `e2e`, `api`): pure logic runs in milliseconds with no browser, API checks stay independent of UI flakiness, and each can be run alone (`npm run test:unit | test:e2e | test:api`).
+- **Locators:** `data-test` hooks exposed through `testIdAttribute`, kept inside page objects.
+- **On failure:** trace, screenshot and video are kept (`retain-on-failure`), CI retries twice, and `npm run triage` groups what is left.
+- **Not covered, on purpose:** visual regression, accessibility, cross-browser, load. These are public demo targets, so I kept the scope to the money path.
+- **Still learning:** SQL and API testing are the areas I am actively building. `samples/funnel-volume.sql` and the Postman collection are the current evidence.
+
 ## CI
 
 - GitHub Actions: `.github/workflows/ci.yml` (Chromium, HTML report uploaded on every run). Latest on `main` should be green.
